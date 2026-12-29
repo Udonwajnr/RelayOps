@@ -1,0 +1,414 @@
+{
+  "label": "ab-new-1",
+  "date": "2026-12-29T01:13:57.738Z",
+  "settings": {
+    "DURATION": "10s",
+    "VUS": "10",
+    "RATE": "40"
+  },
+  "cpus": "0.5",
+  "results": {
+    "login": {
+      "requests": 14,
+      "requestsPerSecond": 0.7718867579387148,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 10600.531635785717,
+        "median": 11458.721164999999,
+        "p95": 16036.8830055,
+        "p99": 16192.2944955,
+        "max": 16231.147368
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 14.178704,
+          "memoryMb": 154,
+          "eventLoopLagP99Ms": 103,
+          "eventLoopLagMaxMs": 711,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 1.126018,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 17,
+          "eventLoopLagMaxMs": 32,
+          "cpuPercent": 1
+        }
+      },
+      "databaseConnections": 2,
+      "statementsPerRequest": 3.9285714285714284,
+      "slowestStatements": [
+        {
+          "calls": 19,
+          "totalMs": 7,
+          "meanMs": 0.38,
+          "query": "SELECT id, organization_id AS \"organizationId\", queue, type, max_attempts AS \"maxAttempts\", scheduled_for AS \"scheduledFor\", request_id AS \"requestId\" FROM list"
+        },
+        {
+          "calls": 14,
+          "totalMs": 4,
+          "meanMs": 0.3,
+          "query": "INSERT INTO \"public\".\"refresh_tokens\" (\"id\",\"user_id\",\"family_id\",\"token_hash\",\"expires_at\",\"created_at\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"refresh"
+        },
+        {
+          "calls": 2,
+          "totalMs": 3,
+          "meanMs": 1.69,
+          "query": "SELECT * FROM operational_counts()"
+        },
+        {
+          "calls": 2,
+          "totalMs": 2,
+          "meanMs": 0.87,
+          "query": "SELECT id, organization_id AS \"organizationId\", pattern, timezone FROM list_job_schedules($1::uuid, $2::integer)"
+        },
+        {
+          "calls": 1,
+          "totalMs": 1,
+          "meanMs": 1.06,
+          "query": "SELECT id, organization_id AS \"organizationId\", queue FROM list_unfinished_jobs($1::timestamptz, $2::uuid, $3::integer)"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.2
+      }
+    },
+    "organizations": {
+      "requests": 1842,
+      "requestsPerSecond": 182.46414550690255,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 54.369095988056415,
+        "median": 22.069583,
+        "p95": 109.61834859999999,
+        "p99": 211.67184869,
+        "max": 397.486625
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 18.977021999999998,
+          "memoryMb": 168,
+          "eventLoopLagP99Ms": 93,
+          "eventLoopLagMaxMs": 110,
+          "cpuPercent": 47
+        },
+        "worker": {
+          "cpuSeconds": 1.1742949999999999,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 13,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 6.3409337676438655,
+      "slowestStatements": [
+        {
+          "calls": 1228,
+          "totalMs": 57,
+          "meanMs": 0.05,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 614,
+          "totalMs": 14,
+          "meanMs": 0.02,
+          "query": "SELECT \"public\".\"organizations\".\"id\", \"public\".\"organizations\".\"name\", \"public\".\"organizations\".\"slug\", \"public\".\"organizations\".\"created_at\", \"public\".\"organiz"
+        },
+        {
+          "calls": 1842,
+          "totalMs": 14,
+          "meanMs": 0.01,
+          "query": "SELECT u.id, u.email, u.name, u.created_at AS \"createdAt\" FROM users u WHERE u.id = $1::uuid AND u.disabled_at IS NULL AND EXISTS ( SELECT FROM refresh_tokens t"
+        },
+        {
+          "calls": 614,
+          "totalMs": 7,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"organizations\".\"id\", \"public\".\"organizations\".\"name\", \"public\".\"organizations\".\"slug\", \"public\".\"organizations\".\"created_at\", \"public\".\"organiz"
+        },
+        {
+          "calls": 614,
+          "totalMs": 5,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"organization_members\".\"id\", \"public\".\"organization_members\".\"role\"::text, \"public\".\"organization_members\".\"created_at\", \"public\".\"organization_"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.2
+      }
+    },
+    "integrations": {
+      "requests": 1600,
+      "requestsPerSecond": 156.64737024475008,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 63.198767819375036,
+        "median": 65.72916649999999,
+        "p95": 185.88186699999997,
+        "p99": 303.7626580799988,
+        "max": 504.844959
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 24.100423999999997,
+          "memoryMb": 174,
+          "eventLoopLagP99Ms": 100,
+          "eventLoopLagMaxMs": 107,
+          "cpuPercent": 50
+        },
+        "worker": {
+          "cpuSeconds": 1.247769,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 17,
+          "cpuPercent": 1
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 6.76,
+      "slowestStatements": [
+        {
+          "calls": 1600,
+          "totalMs": 78,
+          "meanMs": 0.05,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 400,
+          "totalMs": 63,
+          "meanMs": 0.16,
+          "query": "SELECT id FROM integration_execution_ids($1::uuid, $2::\"ExecutionStatus\", $3::uuid, $4::uuid, $5::integer) AS id"
+        },
+        {
+          "calls": 400,
+          "totalMs": 38,
+          "meanMs": 0.1,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 400,
+          "totalMs": 36,
+          "meanMs": 0.09,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 1600,
+          "totalMs": 12,
+          "meanMs": 0.01,
+          "query": "SELECT u.id, u.email, u.name, u.created_at AS \"createdAt\" FROM users u WHERE u.id = $1::uuid AND u.disabled_at IS NULL AND EXISTS ( SELECT FROM refresh_tokens t"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.213
+      }
+    },
+    "jobs": {
+      "requests": 1860,
+      "requestsPerSecond": 183.5130790895238,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 54.22161013870954,
+        "median": 25.528375,
+        "p95": 122.40875769999982,
+        "p99": 193.95123825,
+        "max": 278.197875
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 29.205319,
+          "memoryMb": 168,
+          "eventLoopLagP99Ms": 100,
+          "eventLoopLagMaxMs": 188,
+          "cpuPercent": 50
+        },
+        "worker": {
+          "cpuSeconds": 1.2976779999999999,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 13,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 6.258602150537635,
+      "slowestStatements": [
+        {
+          "calls": 465,
+          "totalMs": 1599,
+          "meanMs": 3.44,
+          "query": "SELECT queue, count(*)::integer AS count, CASE WHEN status = $2 AND scheduled_for > now() THEN $3 WHEN status = $4 THEN $5 ELSE lower(status::text) END AS state"
+        },
+        {
+          "calls": 465,
+          "totalMs": 97,
+          "meanMs": 0.21,
+          "query": "SELECT id FROM background_job_ids($1::uuid, $2::\"JobStatus\", $3::text, $4::text, $5::uuid, $6::uuid, $7::integer) AS id"
+        },
+        {
+          "calls": 1860,
+          "totalMs": 83,
+          "meanMs": 0.04,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 465,
+          "totalMs": 43,
+          "meanMs": 0.09,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        },
+        {
+          "calls": 465,
+          "totalMs": 32,
+          "meanMs": 0.07,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.195
+      }
+    },
+    "dashboard": {
+      "requests": 1040,
+      "requestsPerSecond": 100.73348623075138,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 398.47902946057656,
+        "median": 394.17864599999996,
+        "p95": 672.8829631499998,
+        "p99": 794.4073646200001,
+        "max": 991.659875
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 34.204329,
+          "memoryMb": 170,
+          "eventLoopLagP99Ms": 101,
+          "eventLoopLagMaxMs": 110,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 1.3493779999999997,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 13,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 7.640384615384615,
+      "slowestStatements": [
+        {
+          "calls": 780,
+          "totalMs": 207,
+          "meanMs": 0.27,
+          "query": "SELECT \"public\".\"workflow_executions\".\"id\", \"public\".\"workflow_executions\".\"workflow_id\", \"public\".\"workflow_executions\".\"trigger\"::text, \"public\".\"workflow_exe"
+        },
+        {
+          "calls": 1040,
+          "totalMs": 47,
+          "meanMs": 0.05,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 780,
+          "totalMs": 11,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"workflows\".\"id\", \"public\".\"workflows\".\"name\", \"public\".\"workflows\".\"description\", \"public\".\"workflows\".\"status\"::text, \"public\".\"workflows\".\"re"
+        },
+        {
+          "calls": 780,
+          "totalMs": 9,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"workflow_versions\".\"id\", \"public\".\"workflow_versions\".\"version\", \"public\".\"workflow_versions\".\"organization_id\" FROM \"public\".\"workflow_version"
+        },
+        {
+          "calls": 1040,
+          "totalMs": 8,
+          "meanMs": 0.01,
+          "query": "SELECT u.id, u.email, u.name, u.created_at AS \"createdAt\" FROM users u WHERE u.id = $1::uuid AND u.disabled_at IS NULL AND EXISTS ( SELECT FROM refresh_tokens t"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.198
+      }
+    },
+    "execute": {
+      "requests": 758,
+      "requestsPerSecond": 75.49943399000651,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 132.2747483918207,
+        "median": 102.76887500000001,
+        "p95": 294.0703563499999,
+        "p99": 595.49937418,
+        "max": 605.60025
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 38.972308999999996,
+          "memoryMb": 173,
+          "eventLoopLagP99Ms": 96,
+          "eventLoopLagMaxMs": 190,
+          "cpuPercent": 47
+        },
+        "worker": {
+          "cpuSeconds": 1.4028419999999997,
+          "memoryMb": 110,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 14,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 13.019788918205805,
+      "slowestStatements": [
+        {
+          "calls": 758,
+          "totalMs": 51,
+          "meanMs": 0.07,
+          "query": "INSERT INTO \"public\".\"integration_executions\" (\"id\",\"organization_id\",\"integration_id\",\"trigger\",\"status\",\"method\",\"url\",\"attempts\",\"request_meta\",\"request_fing"
+        },
+        {
+          "calls": 758,
+          "totalMs": 49,
+          "meanMs": 0.07,
+          "query": "UPDATE \"public\".\"integration_executions\" SET \"status\" = CAST($1::text AS \"public\".\"ExecutionStatus\"), \"http_status\" = $2, \"attempts\" = $3, \"duration_ms\" = $4, \""
+        },
+        {
+          "calls": 758,
+          "totalMs": 36,
+          "meanMs": 0.05,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 758,
+          "totalMs": 7,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"integrations\".\"id\", \"public\".\"integrations\".\"organization_id\", \"public\".\"integrations\".\"connector_key\", \"public\".\"integrations\".\"name\", \"public"
+        },
+        {
+          "calls": 758,
+          "totalMs": 6,
+          "meanMs": 0.01,
+          "query": "SELECT u.id, u.email, u.name, u.created_at AS \"createdAt\" FROM users u WHERE u.id = $1::uuid AND u.disabled_at IS NULL AND EXISTS ( SELECT FROM refresh_tokens t"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.194
+      }
+    }
+  }
+}

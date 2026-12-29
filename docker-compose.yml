@@ -1,0 +1,34 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: relayops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relayops
+      POSTGRES_PASSWORD: relayops_dev_password
+      POSTGRES_DB: relayops
+    ports:
+      # Host port 5433 avoids a clash with a locally installed PostgreSQL.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relayops -d relayops"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: relayops-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  postgres_data:
+  redis_data:

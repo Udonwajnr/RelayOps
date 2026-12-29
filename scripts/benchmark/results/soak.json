@@ -1,0 +1,79 @@
+{
+  "label": "soak",
+  "date": "2026-12-29T02:00:51.313Z",
+  "settings": {
+    "DURATION": "10m",
+    "VUS": "10",
+    "RATE": "40"
+  },
+  "cpus": "0.5",
+  "results": {
+    "mixed": {
+      "requests": 23988,
+      "requestsPerSecond": 39.93504935245203,
+      "errorRate": 0,
+      "dropped": 13,
+      "ms": {
+        "average": 84.66263503351615,
+        "median": 13.984958500000001,
+        "p95": 268.1621874999999,
+        "p99": 1615.67152434,
+        "max": 7400.674128
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 257.547967,
+          "memoryMb": 148,
+          "eventLoopLagP99Ms": 92,
+          "eventLoopLagMaxMs": 310,
+          "cpuPercent": 41
+        },
+        "worker": {
+          "cpuSeconds": 72.95758699999999,
+          "memoryMb": 134,
+          "eventLoopLagP99Ms": 24,
+          "eventLoopLagMaxMs": 188,
+          "cpuPercent": 9
+        }
+      },
+      "databaseConnections": 20,
+      "statementsPerRequest": 15.971110555277638,
+      "slowestStatements": [
+        {
+          "calls": 21571,
+          "totalMs": 1304,
+          "meanMs": 0.06,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 5059,
+          "totalMs": 982,
+          "meanMs": 0.19,
+          "query": "UPDATE \"public\".\"background_jobs\" SET \"status\" = CAST($1::text AS \"public\".\"JobStatus\"), \"attempts\" = (\"public\".\"background_jobs\".\"attempts\" + $2), \"started_at\""
+        },
+        {
+          "calls": 4862,
+          "totalMs": 604,
+          "meanMs": 0.12,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 1168,
+          "totalMs": 478,
+          "meanMs": 0.41,
+          "query": "SELECT mark_jobs_published($1::uuid[])"
+        },
+        {
+          "calls": 4861,
+          "totalMs": 461,
+          "meanMs": 0.09,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.238
+      }
+    }
+  }
+}

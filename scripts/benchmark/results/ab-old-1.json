@@ -1,0 +1,414 @@
+{
+  "label": "ab-old-1",
+  "date": "2026-12-29T01:12:26.415Z",
+  "settings": {
+    "DURATION": "10s",
+    "VUS": "10",
+    "RATE": "40"
+  },
+  "cpus": "0.5",
+  "results": {
+    "login": {
+      "requests": 20,
+      "requestsPerSecond": 1.5546445823006907,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 6125.537341599999,
+        "median": 6265.867246,
+        "p95": 8707.7446008,
+        "p99": 9305.097423359999,
+        "max": 9454.435629
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 11.409400999999999,
+          "memoryMb": 116,
+          "eventLoopLagP99Ms": 999,
+          "eventLoopLagMaxMs": 1001,
+          "cpuPercent": 49
+        },
+        "worker": {
+          "cpuSeconds": 9.724762,
+          "memoryMb": 118,
+          "eventLoopLagP99Ms": 84,
+          "eventLoopLagMaxMs": 113,
+          "cpuPercent": 24
+        }
+      },
+      "databaseConnections": 14,
+      "statementsPerRequest": 632.5,
+      "slowestStatements": [
+        {
+          "calls": 459,
+          "totalMs": 20,
+          "meanMs": 0.04,
+          "query": "INSERT INTO \"public\".\"workflow_step_executions\" (\"id\",\"organization_id\",\"execution_id\",\"step_id\",\"position\",\"type\",\"status\",\"attempts\",\"output_ciphertext\",\"key_"
+        },
+        {
+          "calls": 235,
+          "totalMs": 18,
+          "meanMs": 0.08,
+          "query": "UPDATE \"public\".\"background_jobs\" SET \"input_ciphertext\" = $1, \"key_version\" = $2, \"status\" = CAST($3::text AS \"public\".\"JobStatus\"), \"finished_at\" = $4, \"error"
+        },
+        {
+          "calls": 916,
+          "totalMs": 18,
+          "meanMs": 0.02,
+          "query": "UPDATE \"public\".\"workflow_executions\" SET \"current_attempt\" = $1 WHERE (\"public\".\"workflow_executions\".\"id\" = $2 AND \"public\".\"workflow_executions\".\"organizatio"
+        },
+        {
+          "calls": 225,
+          "totalMs": 17,
+          "meanMs": 0.07,
+          "query": "UPDATE \"public\".\"background_jobs\" SET \"status\" = CAST($1::text AS \"public\".\"JobStatus\"), \"attempts\" = (\"public\".\"background_jobs\".\"attempts\" + $2), \"started_at\""
+        },
+        {
+          "calls": 229,
+          "totalMs": 15,
+          "meanMs": 0.06,
+          "query": "INSERT INTO \"public\".\"integration_executions\" (\"id\",\"organization_id\",\"integration_id\",\"trigger\",\"status\",\"method\",\"url\",\"attempts\",\"request_meta\",\"idempotency_"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.215
+      }
+    },
+    "organizations": {
+      "requests": 1416,
+      "requestsPerSecond": 140.18773061939157,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 71.14688480720343,
+        "median": 77.2614165,
+        "p95": 190.13463574999997,
+        "p99": 294.03916689999994,
+        "max": 302.75775
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 16.257953999999998,
+          "memoryMb": 130,
+          "eventLoopLagP99Ms": 95,
+          "eventLoopLagMaxMs": 187,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 9.840145,
+          "memoryMb": 114,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 17,
+          "cpuPercent": 1
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 9.344632768361581,
+      "slowestStatements": [
+        {
+          "calls": 472,
+          "totalMs": 10,
+          "meanMs": 0.02,
+          "query": "SELECT \"public\".\"organizations\".\"id\", \"public\".\"organizations\".\"name\", \"public\".\"organizations\".\"slug\", \"public\".\"organizations\".\"created_at\", \"public\".\"organiz"
+        },
+        {
+          "calls": 1416,
+          "totalMs": 9,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"refresh_tokens\".\"id\", \"public\".\"refresh_tokens\".\"user_id\" FROM \"public\".\"refresh_tokens\" LEFT JOIN \"public\".\"users\" AS \"j0\" ON (\"j0\".\"id\") = (\""
+        },
+        {
+          "calls": 1416,
+          "totalMs": 6,
+          "meanMs": 0,
+          "query": "SELECT \"public\".\"users\".\"id\", \"public\".\"users\".\"email\", \"public\".\"users\".\"name\", \"public\".\"users\".\"created_at\" FROM \"public\".\"users\" WHERE \"public\".\"users\".\"id\""
+        },
+        {
+          "calls": 472,
+          "totalMs": 6,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"organizations\".\"id\", \"public\".\"organizations\".\"name\", \"public\".\"organizations\".\"slug\", \"public\".\"organizations\".\"created_at\", \"public\".\"organiz"
+        },
+        {
+          "calls": 2360,
+          "totalMs": 6,
+          "meanMs": 0,
+          "query": "SELECT set_config($2, $1, $3)"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.208
+      }
+    },
+    "integrations": {
+      "requests": 1516,
+      "requestsPerSecond": 149.22923485574614,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 66.79806462862808,
+        "median": 75.2532915,
+        "p95": 176.65188575,
+        "p99": 285.38094824999996,
+        "max": 402.125667
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 21.395429,
+          "memoryMb": 135,
+          "eventLoopLagP99Ms": 98,
+          "eventLoopLagMaxMs": 106,
+          "cpuPercent": 50
+        },
+        "worker": {
+          "cpuSeconds": 9.906989,
+          "memoryMb": 115,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 19,
+          "cpuPercent": 1
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 10.511213720316622,
+      "slowestStatements": [
+        {
+          "calls": 379,
+          "totalMs": 363,
+          "meanMs": 0.96,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 379,
+          "totalMs": 36,
+          "meanMs": 0.1,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 1516,
+          "totalMs": 9,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"refresh_tokens\".\"id\", \"public\".\"refresh_tokens\".\"user_id\" FROM \"public\".\"refresh_tokens\" LEFT JOIN \"public\".\"users\" AS \"j0\" ON (\"j0\".\"id\") = (\""
+        },
+        {
+          "calls": 1516,
+          "totalMs": 8,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"organization_members\".\"id\", \"public\".\"organization_members\".\"role\"::text FROM \"public\".\"organization_members\" WHERE ((\"public\".\"organization_me"
+        },
+        {
+          "calls": 3032,
+          "totalMs": 7,
+          "meanMs": 0,
+          "query": "SELECT set_config($2, $1, $3)"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.204
+      }
+    },
+    "jobs": {
+      "requests": 1452,
+      "requestsPerSecond": 143.67151126145097,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 69.15456395041323,
+        "median": 75.7365835,
+        "p95": 182.00860394999998,
+        "p99": 204.23911723999998,
+        "max": 308.834001
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 26.302868,
+          "memoryMb": 133,
+          "eventLoopLagP99Ms": 99,
+          "eventLoopLagMaxMs": 187,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 9.964977,
+          "memoryMb": 115,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 48,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 10.011019283746556,
+      "slowestStatements": [
+        {
+          "calls": 363,
+          "totalMs": 1256,
+          "meanMs": 3.46,
+          "query": "SELECT queue, count(*)::integer AS count, CASE WHEN status = $2 AND scheduled_for > now() THEN $3 WHEN status = $4 THEN $5 ELSE lower(status::text) END AS state"
+        },
+        {
+          "calls": 363,
+          "totalMs": 512,
+          "meanMs": 1.41,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        },
+        {
+          "calls": 363,
+          "totalMs": 26,
+          "meanMs": 0.07,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        },
+        {
+          "calls": 363,
+          "totalMs": 23,
+          "meanMs": 0.06,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        },
+        {
+          "calls": 1452,
+          "totalMs": 9,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"refresh_tokens\".\"id\", \"public\".\"refresh_tokens\".\"user_id\" FROM \"public\".\"refresh_tokens\" LEFT JOIN \"public\".\"users\" AS \"j0\" ON (\"j0\".\"id\") = (\""
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.2
+      }
+    },
+    "dashboard": {
+      "requests": 888,
+      "requestsPerSecond": 86.22991342917545,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 479.1783594144143,
+        "median": 477.531209,
+        "p95": 791.72272325,
+        "p99": 880.7725418299999,
+        "max": 1008.885584
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 31.249138000000002,
+          "memoryMb": 137,
+          "eventLoopLagP99Ms": 101,
+          "eventLoopLagMaxMs": 194,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 10.018457,
+          "memoryMb": 117,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 61,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 11.640765765765765,
+      "slowestStatements": [
+        {
+          "calls": 666,
+          "totalMs": 179,
+          "meanMs": 0.27,
+          "query": "SELECT \"public\".\"workflow_executions\".\"id\", \"public\".\"workflow_executions\".\"workflow_id\", \"public\".\"workflow_executions\".\"trigger\"::text, \"public\".\"workflow_exe"
+        },
+        {
+          "calls": 666,
+          "totalMs": 10,
+          "meanMs": 0.02,
+          "query": "SELECT \"public\".\"workflows\".\"id\", \"public\".\"workflows\".\"name\", \"public\".\"workflows\".\"description\", \"public\".\"workflows\".\"status\"::text, \"public\".\"workflows\".\"re"
+        },
+        {
+          "calls": 666,
+          "totalMs": 7,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"workflow_versions\".\"id\", \"public\".\"workflow_versions\".\"version\", \"public\".\"workflow_versions\".\"organization_id\" FROM \"public\".\"workflow_version"
+        },
+        {
+          "calls": 888,
+          "totalMs": 6,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"refresh_tokens\".\"id\", \"public\".\"refresh_tokens\".\"user_id\" FROM \"public\".\"refresh_tokens\" LEFT JOIN \"public\".\"users\" AS \"j0\" ON (\"j0\".\"id\") = (\""
+        },
+        {
+          "calls": 888,
+          "totalMs": 5,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"organization_members\".\"id\", \"public\".\"organization_members\".\"role\"::text FROM \"public\".\"organization_members\" WHERE ((\"public\".\"organization_me"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.202
+      }
+    },
+    "execute": {
+      "requests": 751,
+      "requestsPerSecond": 74.51848656946619,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 133.8814815073237,
+        "median": 105.035667,
+        "p95": 272.6626665,
+        "p99": 395.50952149999995,
+        "max": 509.9215
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 36.081925,
+          "memoryMb": 140,
+          "eventLoopLagP99Ms": 95,
+          "eventLoopLagMaxMs": 104,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 10.071114999999999,
+          "memoryMb": 117,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 39,
+          "cpuPercent": 0
+        }
+      },
+      "databaseConnections": 11,
+      "statementsPerRequest": 17.021304926764316,
+      "slowestStatements": [
+        {
+          "calls": 751,
+          "totalMs": 53,
+          "meanMs": 0.07,
+          "query": "INSERT INTO \"public\".\"integration_executions\" (\"id\",\"organization_id\",\"integration_id\",\"trigger\",\"status\",\"method\",\"url\",\"attempts\",\"request_meta\",\"request_fing"
+        },
+        {
+          "calls": 751,
+          "totalMs": 49,
+          "meanMs": 0.07,
+          "query": "UPDATE \"public\".\"integration_executions\" SET \"status\" = CAST($1::text AS \"public\".\"ExecutionStatus\"), \"http_status\" = $2, \"attempts\" = $3, \"duration_ms\" = $4, \""
+        },
+        {
+          "calls": 751,
+          "totalMs": 7,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"integrations\".\"id\", \"public\".\"integrations\".\"organization_id\", \"public\".\"integrations\".\"connector_key\", \"public\".\"integrations\".\"name\", \"public"
+        },
+        {
+          "calls": 2253,
+          "totalMs": 5,
+          "meanMs": 0,
+          "query": "SELECT set_config($2, $1, $3)"
+        },
+        {
+          "calls": 751,
+          "totalMs": 5,
+          "meanMs": 0.01,
+          "query": "SELECT \"public\".\"refresh_tokens\".\"id\", \"public\".\"refresh_tokens\".\"user_id\" FROM \"public\".\"refresh_tokens\" LEFT JOIN \"public\".\"users\" AS \"j0\" ON (\"j0\".\"id\") = (\""
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.2
+      }
+    }
+  }
+}

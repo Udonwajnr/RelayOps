@@ -1,0 +1,27 @@
+# Checked by infrastructure/check.sh. Prometheus does not read environment
+# variables here: edit the file, then run
+#   docker compose kill -s HUP prometheus
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+rule_files:
+  - rules/*.yml
+
+scrape_configs:
+  # Addresses are in targets/, which Prometheus reads again by itself.
+  - job_name: relayops-api
+    authorization: &token
+      credentials_file: /run/secrets/metrics_token
+    file_sd_configs:
+      - files: [targets/api.yml]
+
+  - job_name: relayops-worker
+    authorization: *token
+    file_sd_configs:
+      - files: [targets/worker.yml]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]

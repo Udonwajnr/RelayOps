@@ -1,0 +1,79 @@
+# Optional monitoring. A project of its own, so that no command here can stop or
+# remove the database and Redis of ../docker-compose.yml.
+#   cp .env.example .env    and set GRAFANA_ADMIN_PASSWORD
+#   docker compose up -d
+name: relayops-monitoring
+
+x-hardening: &hardening
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [monitoring]
+  logging:
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.17.0
+    mem_limit: 512m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+      - --storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-2GB}
+    # Loopback only: Prometheus has no login.
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    # Docker Desktop provides this name, Linux needs the entry.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    configs:
+      - source: metrics_token
+        target: /run/secrets/metrics_token
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:13.4.1
+    mem_limit: 768m
+    depends_on:
+      prometheus: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Read only when the volume is new. See docs/MONITORING_SETUP.md.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set it in infrastructure/.env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_LOG_LEVEL: warn
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/relayops-dashboards/api.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/relayops-dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+networks:
+  monitoring:
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+configs:
+  metrics_token:
+    # Prometheus needs the file even if the backend has no token. The backend then
+    # ignores what it is sent. A Compose secret would not create an empty file.
+    content: ${METRICS_TOKEN:-none}

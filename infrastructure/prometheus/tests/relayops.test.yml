@@ -1,0 +1,150 @@
+# Unit tests of the alert rules: promtool feeds in series and compares alerts.
+rule_files: [../rules/relayops.yml]
+evaluation_interval: 15s
+tests:
+  - name: healthy system, no alerts
+    interval: 15s
+    input_series:
+      - { series: 'up{job="relayops-api",instance="a"}', values: '1x120' }
+      - { series: 'up{job="relayops-worker",instance="w"}', values: '1x120' }
+      - { series: 'relayops_dependency_up{job="relayops-api",dependency="redis"}', values: '1x120' }
+      - { series: 'relayops_dependency_up{job="relayops-api",dependency="postgresql"}', values: '1x120' }
+      - { series: 'relayops_queue_workers{queue="workflow-executions"}', values: '1x120' }
+      - { series: 'relayops_queue_jobs{queue="workflow-executions",state="waiting"}', values: '20x120' }
+      - { series: 'relayops_jobs_unpublished_oldest_age_seconds', values: '0.4x120' }
+      - { series: 'relayops_http_requests_total{route="/x",status="200"}', values: '0+30x120' }
+      - { series: 'relayops_http_requests_total{route="/x",status="500"}', values: '0+0.2x120' }
+      - { series: 'relayops_workflow_executions_finished_total{status="SUCCEEDED"}', values: '0+10x120' }
+      - { series: 'relayops_workflow_executions_finished_total{status="FAILED"}', values: '0+1x120' }
+      - { series: 'process_resident_memory_bytes{job="relayops-api",instance="a"}', values: '150000000x120' }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: ApiDown }
+      - { eval_time: 30m, alertname: WorkerDown }
+      - { eval_time: 30m, alertname: QueueWithoutWorker }
+      - { eval_time: 30m, alertname: RedisUnavailable }
+      - { eval_time: 30m, alertname: PostgresUnavailable }
+      - { eval_time: 30m, alertname: ApiErrorRateHigh }
+      - { eval_time: 30m, alertname: ApiLatencyHigh }
+      - { eval_time: 30m, alertname: WorkflowFailuresHigh }
+      - { eval_time: 30m, alertname: JobFailuresHigh }
+      - { eval_time: 30m, alertname: JobsStalled }
+      - { eval_time: 30m, alertname: QueueBacklogHigh }
+      - { eval_time: 30m, alertname: JobsNotPublished }
+      - { eval_time: 30m, alertname: MemoryHigh }
+
+  - name: everything broken
+    interval: 15s
+    input_series:
+      - { series: 'up{job="relayops-api",instance="a"}', values: '0x120' }
+      # One of two workers is enough to stay quiet, so both are down here.
+      - { series: 'up{job="relayops-worker",instance="w1"}', values: '0x120' }
+      - { series: 'up{job="relayops-worker",instance="w2"}', values: '_x120' }
+      - { series: 'relayops_queue_workers{queue="workflow-executions"}', values: '0x120' }
+      - { series: 'relayops_queue_workers{queue="webhook-deliveries"}', values: '0x120' }
+      - { series: 'relayops_dependency_up{job="relayops-api",instance="a",dependency="redis"}', values: '1x120' }
+      - { series: 'relayops_dependency_up{job="relayops-api",instance="b",dependency="redis"}', values: '0x120' }
+      - { series: 'relayops_dependency_up{job="relayops-worker",dependency="postgresql"}', values: '0x120' }
+      - { series: 'relayops_http_requests_total{route="/x",status="200"}', values: '0+9x120' }
+      - { series: 'relayops_http_requests_total{route="/x",status="500"}', values: '0+1x120' }
+      - { series: 'relayops_http_request_duration_seconds_bucket{route="/x",le="1"}', values: '0+5x120' }
+      - { series: 'relayops_http_request_duration_seconds_bucket{route="/x",le="2.5"}', values: '0+10x120' }
+      - { series: 'relayops_http_request_duration_seconds_bucket{route="/x",le="+Inf"}', values: '0+10x120' }
+      - { series: 'relayops_workflow_executions_finished_total{status="SUCCEEDED"}', values: '0+1x120' }
+      - { series: 'relayops_workflow_executions_finished_total{status="FAILED"}', values: '0+1x120' }
+      - { series: 'relayops_jobs_processed_total{queue="workflow-executions",outcome="failed"}', values: '0+1x120' }
+      - { series: 'relayops_jobs_stalled_total{queue="workflow-executions"}', values: '0+1x120' }
+      - { series: 'relayops_queue_jobs{queue="workflow-executions",state="waiting"}', values: '0+10x120' }
+      - { series: 'relayops_jobs_unpublished_oldest_age_seconds', values: '0+15x120' }
+      - { series: 'process_resident_memory_bytes{job="relayops-worker",instance="w1"}', values: '1073741824x120' }
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ApiDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "No API process can be scraped"
+              runbook: docs/ALERTING.md#apidown
+      - eval_time: 30m
+        alertname: WorkerDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "No worker process can be scraped, so background work is probably stopped"
+              runbook: docs/ALERTING.md#workerdown
+      - eval_time: 30m
+        alertname: QueueWithoutWorker
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "2 queues have no connected worker"
+              runbook: docs/ALERTING.md#queuewithoutworker
+      - eval_time: 30m
+        alertname: RedisUnavailable
+        exp_alerts:
+          - exp_labels: { severity: critical, job: relayops-api }
+            exp_annotations:
+              summary: "A process of relayops-api cannot reach Redis"
+              runbook: docs/ALERTING.md#redisunavailable
+      - eval_time: 30m
+        alertname: PostgresUnavailable
+        exp_alerts:
+          - exp_labels: { severity: critical, job: relayops-worker }
+            exp_annotations:
+              summary: "A process of relayops-worker gets no answer from PostgreSQL"
+              runbook: docs/ALERTING.md#postgresunavailable
+      - eval_time: 30m
+        alertname: ApiErrorRateHigh
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "10% of API requests fail with a server error"
+              runbook: docs/ALERTING.md#apierrorratehigh
+      - eval_time: 30m
+        alertname: ApiLatencyHigh
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "The 95th percentile of API requests takes 2.35s"
+              runbook: docs/ALERTING.md#apilatencyhigh
+      - eval_time: 30m
+        alertname: WorkflowFailuresHigh
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "50% of workflow executions fail"
+              runbook: docs/ALERTING.md#workflowfailureshigh
+      - eval_time: 30m
+        alertname: JobFailuresHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, queue: workflow-executions }
+            exp_annotations:
+              summary: "60 jobs of workflow-executions failed for good in 15 minutes"
+              runbook: docs/ALERTING.md#jobfailureshigh
+      - eval_time: 30m
+        alertname: JobsStalled
+        exp_alerts:
+          - exp_labels: { severity: warning, queue: workflow-executions }
+            exp_annotations:
+              summary: "Workers lose jobs of workflow-executions"
+              runbook: docs/ALERTING.md#jobsstalled
+      - eval_time: 30m
+        alertname: QueueBacklogHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, queue: workflow-executions }
+            exp_annotations:
+              summary: "1.2k jobs wait in workflow-executions"
+              runbook: docs/ALERTING.md#queuebackloghigh
+      - eval_time: 30m
+        alertname: JobsNotPublished
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "Accepted jobs have not reached Redis for 30m 0s"
+              runbook: docs/ALERTING.md#jobsnotpublished
+      - eval_time: 30m
+        alertname: MemoryHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, job: relayops-worker, instance: w1 }
+            exp_annotations:
+              summary: "relayops-worker on w1 uses 1GiB"
+              runbook: docs/ALERTING.md#memoryhigh

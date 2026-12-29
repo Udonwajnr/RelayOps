@@ -1,0 +1,213 @@
+{
+  "label": "ab-new2-3",
+  "date": "2026-12-29T01:29:06.834Z",
+  "settings": {
+    "DURATION": "10s",
+    "VUS": "10",
+    "RATE": "40"
+  },
+  "cpus": "0.5",
+  "results": {
+    "login": {
+      "requests": 25,
+      "requestsPerSecond": 1.5936768519397222,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 5187.3091785199995,
+        "median": 6063.819295,
+        "p95": 6650.795244999999,
+        "p99": 6692.32569808,
+        "max": 6700.826878
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 13.185237,
+          "memoryMb": 144,
+          "eventLoopLagP99Ms": 37,
+          "eventLoopLagMaxMs": 76,
+          "cpuPercent": 49
+        },
+        "worker": {
+          "cpuSeconds": 0.894354,
+          "memoryMb": 109,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 24,
+          "cpuPercent": 1
+        }
+      },
+      "databaseConnections": 2,
+      "statementsPerRequest": 3,
+      "slowestStatements": [
+        {
+          "calls": 18,
+          "totalMs": 7,
+          "meanMs": 0.39,
+          "query": "SELECT id, organization_id AS \"organizationId\", queue, type, max_attempts AS \"maxAttempts\", scheduled_for AS \"scheduledFor\", request_id AS \"requestId\" FROM list"
+        },
+        {
+          "calls": 2,
+          "totalMs": 5,
+          "meanMs": 2.35,
+          "query": "SELECT * FROM operational_counts()"
+        },
+        {
+          "calls": 25,
+          "totalMs": 4,
+          "meanMs": 0.16,
+          "query": "INSERT INTO \"public\".\"refresh_tokens\" (\"id\",\"user_id\",\"family_id\",\"token_hash\",\"expires_at\",\"created_at\") VALUES ($1,$2,$3,$4,$5,$6) RETURNING \"public\".\"refresh"
+        },
+        {
+          "calls": 2,
+          "totalMs": 2,
+          "meanMs": 1,
+          "query": "SELECT id, organization_id AS \"organizationId\", pattern, timezone FROM list_job_schedules($1::uuid, $2::integer)"
+        },
+        {
+          "calls": 2,
+          "totalMs": 1,
+          "meanMs": 0.28,
+          "query": "SELECT id, organization_id AS \"organizationId\", workflow_id AS \"workflowId\", pattern, timezone FROM list_workflow_schedules($1::uuid, $2::integer)"
+        }
+      ],
+      "queue": {
+        "backlog": 0,
+        "seconds": 0.211
+      }
+    },
+    "webhook": {
+      "requests": 872,
+      "requestsPerSecond": 86.53091050759835,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 115.00348973967878,
+        "median": 94.7279375,
+        "p95": 289.6635776,
+        "p99": 493.33037838999996,
+        "max": 600.791167
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 18.070749,
+          "memoryMb": 145,
+          "eventLoopLagP99Ms": 100,
+          "eventLoopLagMaxMs": 198,
+          "cpuPercent": 48
+        },
+        "worker": {
+          "cpuSeconds": 5.647534,
+          "memoryMb": 127,
+          "eventLoopLagP99Ms": 102,
+          "eventLoopLagMaxMs": 187,
+          "cpuPercent": 47
+        }
+      },
+      "databaseConnections": 20,
+      "statementsPerRequest": 24.642201834862384,
+      "slowestStatements": [
+        {
+          "calls": 872,
+          "totalMs": 116,
+          "meanMs": 0.13,
+          "query": "INSERT INTO \"public\".\"background_jobs\" (\"id\",\"organization_id\",\"queue\",\"type\",\"status\",\"integration_id\",\"webhook_event_id\",\"attempts\",\"max_attempts\",\"request_id"
+        },
+        {
+          "calls": 872,
+          "totalMs": 64,
+          "meanMs": 0.07,
+          "query": "INSERT INTO \"public\".\"webhook_events\" (\"id\",\"organization_id\",\"endpoint_id\",\"dedupe_key\",\"status\",\"headers\",\"body\",\"received_at\") VALUES ($1,$2,$3,$4,CAST($5::t"
+        },
+        {
+          "calls": 872,
+          "totalMs": 52,
+          "meanMs": 0.06,
+          "query": "INSERT INTO \"public\".\"webhook_deliveries\" (\"id\",\"organization_id\",\"endpoint_id\",\"event_id\",\"outcome\",\"body_bytes\",\"request_id\",\"received_at\") VALUES ($1,$2,$3,$"
+        },
+        {
+          "calls": 872,
+          "totalMs": 45,
+          "meanMs": 0.05,
+          "query": "SELECT find_webhook_organization($1) AS \"organizationId\""
+        },
+        {
+          "calls": 31,
+          "totalMs": 39,
+          "meanMs": 1.25,
+          "query": "SELECT mark_jobs_published($1::uuid[])"
+        }
+      ],
+      "queue": {
+        "backlog": 742,
+        "seconds": 25.4
+      }
+    },
+    "mixed": {
+      "requests": 400,
+      "requestsPerSecond": 39.993605226491674,
+      "errorRate": 0,
+      "dropped": 0,
+      "ms": {
+        "average": 32.450352992500015,
+        "median": 5.670167,
+        "p95": 96.68098269999993,
+        "p99": 200.31892674999986,
+        "max": 1658.378403
+      },
+      "resources": {
+        "api": {
+          "cpuSeconds": 21.932935,
+          "memoryMb": 145,
+          "eventLoopLagP99Ms": 81,
+          "eventLoopLagMaxMs": 97,
+          "cpuPercent": 36
+        },
+        "worker": {
+          "cpuSeconds": 18.801679000000004,
+          "memoryMb": 130,
+          "eventLoopLagP99Ms": 13,
+          "eventLoopLagMaxMs": 86,
+          "cpuPercent": 8
+        }
+      },
+      "databaseConnections": 18,
+      "statementsPerRequest": 14.73,
+      "slowestStatements": [
+        {
+          "calls": 367,
+          "totalMs": 26,
+          "meanMs": 0.07,
+          "query": "SELECT id, role FROM find_membership($1::uuid, $2::uuid)"
+        },
+        {
+          "calls": 77,
+          "totalMs": 15,
+          "meanMs": 0.19,
+          "query": "SELECT \"public\".\"integration_executions\".\"id\", \"public\".\"integration_executions\".\"organization_id\", \"public\".\"integration_executions\".\"integration_id\", \"public\""
+        },
+        {
+          "calls": 85,
+          "totalMs": 11,
+          "meanMs": 0.13,
+          "query": "SELECT \"public\".\"background_jobs\".\"id\", \"public\".\"background_jobs\".\"queue\", \"public\".\"background_jobs\".\"type\", \"public\".\"background_jobs\".\"status\"::text, \"publi"
+        },
+        {
+          "calls": 69,
+          "totalMs": 11,
+          "meanMs": 0.16,
+          "query": "UPDATE \"public\".\"background_jobs\" SET \"status\" = CAST($1::text AS \"public\".\"JobStatus\"), \"attempts\" = (\"public\".\"background_jobs\".\"attempts\" + $2), \"started_at\""
+        },
+        {
+          "calls": 30,
+          "totalMs": 11,
+          "meanMs": 0.37,
+          "query": "INSERT INTO \"public\".\"background_jobs\" (\"id\",\"organization_id\",\"queue\",\"type\",\"status\",\"integration_id\",\"webhook_event_id\",\"attempts\",\"max_attempts\",\"request_id"
+        }
+      ],
+      "queue": {
+        "backlog": 3,
+        "seconds": 1.478
+      }
+    }
+  }
+}

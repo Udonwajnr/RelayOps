@@ -1,0 +1,22 @@
+# Jenkins for trying the pipeline locally, on http://127.0.0.1:8081
+#   docker compose -f infrastructure/jenkins/docker-compose.yml up -d --build
+# The Docker socket gives Jenkins full control of this machine's Docker. Never
+# expose this setup to a network, and do not let it build pull requests of strangers.
+name: relayops-jenkins
+
+services:
+  jenkins:
+    build: .
+    # Access to the socket, which belongs to root in Docker Desktop
+    group_add: ["0"]
+    environment:
+      # Ports published by the tests are on the host, not in this container.
+      CI_SERVICES_HOST: host.docker.internal
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:

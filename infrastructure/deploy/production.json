@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "apiUrl": "",
+  "frontendUrl": "",
+  "render": {
+    "apiServiceId": "",
+    "workerServiceId": ""
+  }
+}

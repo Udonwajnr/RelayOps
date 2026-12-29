@@ -1,0 +1,18 @@
+# The only public entry point of docker-compose.production.yml.
+# Caddy obtains the certificate itself and redirects http to https.
+{$SITE_ADDRESS} {
+	encode
+
+	# One address for the frontend and the API: the refresh cookie is
+	# SameSite=Strict, and no cross-origin requests are needed.
+	@api path /api/* /hooks/* /health /health/*
+	handle @api {
+		# Replaces X-Forwarded-For from the client, so TRUST_PROXY_HOPS=1 is right.
+		reverse_proxy api:4000
+	}
+
+	handle {
+		header Strict-Transport-Security "max-age=31536000"
+		reverse_proxy frontend:3000
+	}
+}

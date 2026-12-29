@@ -1,0 +1,24 @@
+# PostgreSQL and Redis for one run of the integration tests. Started by the
+# Jenkinsfile with a project name of its own; nothing is kept.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: relayops
+      POSTGRES_PASSWORD: relayops_ci_password
+    tmpfs: [/var/lib/postgresql/data]
+    # Any free port on this machine, so that builds can run side by side
+    ports: ["127.0.0.1::5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U relayops"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1::6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

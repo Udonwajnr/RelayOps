@@ -1,0 +1,13 @@
+{
+  "requests": 500,
+  "accepted": 433,
+  "eventsStored": 433,
+  "eventsWithoutJob": 0,
+  "secondsToFinishQueue": 30.037,
+  "jobs": {
+    "COMPLETED": 866
+  },
+  "workflows": {
+    "SUCCEEDED": 433
+  }
+}

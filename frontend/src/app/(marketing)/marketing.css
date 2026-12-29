@@ -1,0 +1,237 @@
+/* Motion and drawing of the website. globals.css switches motion off for people
+   who ask for that. Everything is visible without animation support. */
+.site {
+  color-scheme: dark;
+}
+.display {
+  font-family: var(--font-archivo), sans-serif;
+  font-stretch: 112%;
+  font-weight: 560;
+  text-wrap: balance;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; }
+}
+.page-enter {
+  animation: page-enter 240ms ease-out;
+}
+
+/* Hero: the headline rises line by line. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.35em); }
+}
+.rise {
+  animation: rise 640ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--order, 0) * 90ms);
+}
+
+/* The line that runs down the page. It fills as the section is read. */
+.signal::before,
+.signal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+.signal::after {
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes fill {
+      to { transform: scaleY(1); }
+    }
+    .signal::after {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 50% exit 40%;
+    }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(24px); }
+    }
+    .appear {
+      animation: appear ease-out both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+
+/* The event on its way between two steps of the hero. */
+@keyframes travel-x {
+  from { left: 0; opacity: 1; }
+  to { left: 100%; opacity: 1; }
+}
+@keyframes travel-y {
+  from { top: 0; opacity: 1; }
+  to { top: 100%; opacity: 1; }
+}
+.packet {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 0;
+  translate: -50% -50%;
+  left: 50%;
+  animation: travel-y 620ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+@media (width >= 64rem) {
+  .packet {
+    top: 50%;
+    animation-name: travel-x;
+  }
+}
+
+@keyframes swap {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.swap {
+  animation: swap 260ms ease-out;
+}
+@keyframes chip {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+.chip {
+  animation: chip 260ms ease-out;
+}
+
+.range {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--filled), var(--line-strong) var(--filled));
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--filled), var(--line-strong) var(--filled));
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 999px;
+  border: 3px solid var(--canvas);
+  background: var(--accent);
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 3px solid var(--canvas);
+  background: var(--accent);
+}
+
+/* Scrolling up and down still works when a finger starts on the globe. */
+.globe {
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.globe:active {
+  cursor: grabbing;
+}
+.globe-label {
+  fill: var(--ink);
+  font-size: 19px;
+  font-weight: 500;
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 6px;
+  user-select: none;
+}
+
+/* Drawings. Their layers move apart as the page scrolls. */
+.art-label {
+  fill: var(--ink-muted);
+  font-size: 15px;
+}
+.art-signal {
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 15;
+}
+.traces {
+  mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+}
+/* Ends after less than five seconds, so it needs no pause button. */
+@keyframes art-signal {
+  to { stroke-dashoffset: -101; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art-signal {
+    animation: art-signal 1.5s calc(400ms + var(--order) * 250ms) cubic-bezier(0.5, 0, 0.4, 1) 2;
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes part {
+      from { transform: translateY(calc(var(--depth) * 1px)); }
+      to { transform: translateY(calc(var(--depth) * -1.4px)); }
+    }
+    @keyframes part-from-rest {
+      to { transform: translateY(calc(var(--depth) * -2px)); }
+    }
+    @keyframes signal-by-scroll {
+      from { stroke-dashoffset: 15; }
+      to { stroke-dashoffset: -101; }
+    }
+    .art {
+      view-timeline: --art block;
+    }
+    .art-layer {
+      animation: part linear both;
+      animation-timeline: --art;
+    }
+    .art-hero .art-layer {
+      animation-name: part-from-rest;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    /* Below the first screen, the reader moves the signal by scrolling. */
+    .art:not(.art-hero) .art-signal {
+      animation: signal-by-scroll linear both;
+      animation-timeline: --art;
+      animation-range: entry var(--start, 60%) exit 30%;
+    }
+    /* The picture of the product stands up as it comes into view. */
+    @keyframes stand-up {
+      from { transform: rotateX(24deg) scale(0.92); }
+    }
+    .stage {
+      perspective: 1400px;
+      view-timeline: --stage block;
+    }
+    .stage-screen {
+      transform-origin: 50% 100%;
+      animation: stand-up ease-out both;
+      animation-timeline: --stage;
+      animation-range: entry 0% contain 0%;
+    }
+    .traces .art-signal {
+      animation-range: entry var(--start) entry calc(var(--start) + 80%);
+    }
+    @keyframes lag {
+      to { transform: translateY(var(--lag, 64px)); }
+    }
+    /* Falls behind the page while it scrolls away. */
+    .lag {
+      animation: lag linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}

@@ -1,0 +1,75 @@
+# Render Blueprint for the production API and worker. See docs/DEPLOYMENT.md.
+# Creates the services once. After that Jenkins deploys images by digest, so keep
+# "Auto Sync" of the Blueprint off: a sync would go back to the images named here.
+# PostgreSQL (Neon), Redis (Upstash) and the frontend (Vercel) are not on Render.
+services:
+  - type: web
+    name: relayops-api
+    runtime: image
+    image:
+      url: ghcr.io/YOUR_ORGANIZATION/relayops-api:FIRST_VERSION
+      creds:
+        fromRegistryCreds:
+          name: relayops-registry
+    region: frankfurt
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: "off"
+    # Liveness on purpose: Render restarts instances that fail this check, and a
+    # restart does not repair a database. Jenkins checks readiness after a deploy.
+    healthCheckPath: /health/live
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: METRICS_HOST
+        value: 0.0.0.0
+      # Render asks for these when the Blueprint is created.
+      - key: FRONTEND_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ENCRYPTION_KEYS
+        sync: false
+      - key: METRICS_TOKEN
+        sync: false
+      # Measure it once, see docs/DEPLOYMENT.md.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+
+  - type: worker
+    name: relayops-worker
+    runtime: image
+    image:
+      url: ghcr.io/YOUR_ORGANIZATION/relayops-worker:FIRST_VERSION
+      creds:
+        fromRegistryCreds:
+          name: relayops-registry
+    region: frankfurt
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: "off"
+    # More than WORKER_SHUTDOWN_TIMEOUT_MS (45 s), so that running jobs can finish
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: METRICS_HOST
+        value: 0.0.0.0
+      # Taken from the API, so that there is one place to change them.
+      - key: FRONTEND_URL
+        fromService: { type: web, name: relayops-api, envVarKey: FRONTEND_URL }
+      - key: DATABASE_URL
+        fromService: { type: web, name: relayops-api, envVarKey: DATABASE_URL }
+      - key: REDIS_URL
+        fromService: { type: web, name: relayops-api, envVarKey: REDIS_URL }
+      - key: JWT_SECRET
+        fromService: { type: web, name: relayops-api, envVarKey: JWT_SECRET }
+      - key: ENCRYPTION_KEYS
+        fromService: { type: web, name: relayops-api, envVarKey: ENCRYPTION_KEYS }
+      - key: METRICS_TOKEN
+        fromService: { type: web, name: relayops-api, envVarKey: METRICS_TOKEN }

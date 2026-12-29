@@ -1,0 +1,118 @@
+# Thresholds are starting points, not measured limits. docs/ALERTING.md explains
+# each alert and what to do. Queue and database gauges describe the whole platform
+# and every API instance reports them, hence max() instead of sum().
+groups:
+  - name: availability
+    rules:
+      - alert: ApiDown
+        expr: absent(up{job="relayops-api"} == 1)
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: No API process can be scraped
+          runbook: docs/ALERTING.md#apidown
+      - alert: WorkerDown
+        expr: absent(up{job="relayops-worker"} == 1)
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: No worker process can be scraped, so background work is probably stopped
+          runbook: docs/ALERTING.md#workerdown
+      - alert: QueueWithoutWorker
+        # One alert however many queues are affected: every worker serves all of them.
+        expr: count(max by (queue) (relayops_queue_workers) == 0) > 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value }} queues have no connected worker"
+          runbook: docs/ALERTING.md#queuewithoutworker
+      - alert: RedisUnavailable
+        expr: min by (job) (relayops_dependency_up{dependency="redis"}) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "A process of {{ $labels.job }} cannot reach Redis"
+          runbook: docs/ALERTING.md#redisunavailable
+      - alert: PostgresUnavailable
+        expr: min by (job) (relayops_dependency_up{dependency="postgresql"}) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "A process of {{ $labels.job }} gets no answer from PostgreSQL"
+          runbook: docs/ALERTING.md#postgresunavailable
+
+  - name: api
+    rules:
+      - alert: ApiErrorRateHigh
+        # The second condition keeps one failure in a quiet hour from alerting.
+        expr: |
+          sum(rate(relayops_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(relayops_http_requests_total[5m])) > 0.05
+          and sum(increase(relayops_http_requests_total{status=~"5.."}[5m])) > 5
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of API requests fail with a server error"
+          runbook: docs/ALERTING.md#apierrorratehigh
+      - alert: ApiLatencyHigh
+        # Without the two routes that wait for an external service.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(relayops_http_request_duration_seconds_bucket{route!~".*/(execute|test)"}[5m]))) > 1
+          and sum(increase(relayops_http_requests_total[5m])) > 20
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "The 95th percentile of API requests takes {{ $value | humanizeDuration }}"
+          runbook: docs/ALERTING.md#apilatencyhigh
+
+  - name: work
+    rules:
+      - alert: WorkflowFailuresHigh
+        expr: |
+          sum(increase(relayops_workflow_executions_finished_total{status="FAILED"}[15m]))
+            / sum(increase(relayops_workflow_executions_finished_total{status=~"FAILED|SUCCEEDED"}[15m])) > 0.2
+          and sum(increase(relayops_workflow_executions_finished_total{status="FAILED"}[15m])) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of workflow executions fail"
+          runbook: docs/ALERTING.md#workflowfailureshigh
+      - alert: JobFailuresHigh
+        expr: sum by (queue) (increase(relayops_jobs_processed_total{outcome="failed"}[15m])) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value | humanize }} jobs of {{ $labels.queue }} failed for good in 15 minutes"
+          runbook: docs/ALERTING.md#jobfailureshigh
+      - alert: JobsStalled
+        expr: sum by (queue) (increase(relayops_jobs_stalled_total[15m])) > 2
+        labels: { severity: warning }
+        annotations:
+          summary: "Workers lose jobs of {{ $labels.queue }}"
+          runbook: docs/ALERTING.md#jobsstalled
+      - alert: QueueBacklogHigh
+        expr: max by (queue) (relayops_queue_jobs{state="waiting"}) > 100
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value | humanize }} jobs wait in {{ $labels.queue }}"
+          runbook: docs/ALERTING.md#queuebackloghigh
+      - alert: JobsNotPublished
+        # Normally below JOB_PUBLISH_INTERVAL_MS, one second.
+        expr: max(relayops_jobs_unpublished_oldest_age_seconds) > 60
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Accepted jobs have not reached Redis for {{ $value | humanizeDuration }}"
+          runbook: docs/ALERTING.md#jobsnotpublished
+
+  - name: resources
+    rules:
+      - alert: MemoryHigh
+        expr: process_resident_memory_bytes{job=~"relayops-.*"} > 512 * 1024 * 1024
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} uses {{ $value | humanize1024 }}B"
+          runbook: docs/ALERTING.md#memoryhigh

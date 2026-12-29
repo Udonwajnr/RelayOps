@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: relayops
+    folder: RelayOps
+    type: file
+    # The files in this repository are the source. Changes in the browser are not kept.
+    allowUiUpdates: false
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/relayops-dashboards

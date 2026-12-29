@@ -1,0 +1,94 @@
+# An isolated copy of RelayOps for load tests. Started by cli.js.
+# See docs/PERFORMANCE_TESTING.md. Nothing here touches the development data.
+name: relayops-benchmark
+
+x-backend: &backend
+  environment: &backend-environment
+    NODE_ENV: production
+    DATABASE_URL: postgresql://relayops_api:benchmark@postgres:5432/relayops
+    REDIS_URL: redis://redis:6379
+    FRONTEND_URL: http://localhost:3000
+    JWT_SECRET: benchmark-only-secret-that-protects-nothing
+    ENCRYPTION_KEYS: 1:YmVuY2htYXJrLW9ubHkta2V5LTAxMjM0NTY3ODlhYmM=
+    METRICS_HOST: 0.0.0.0
+    METRICS_TOKEN: benchmark-only-token
+    LOG_LEVEL: info
+    # Fixtures hold tokens for the whole session.
+    ACCESS_TOKEN_TTL_SECONDS: 86400
+    # All load comes from one address. The limits themselves are tested elsewhere.
+    RATE_LIMIT_MAX: 100000000
+    AUTH_RATE_LIMIT_MAX: 100000000
+    AUTH_ACCOUNT_RATE_LIMIT_MAX: 100000000
+    EXECUTION_RATE_LIMIT_MAX: 100000000
+    WEBHOOK_RATE_LIMIT_MAX: 100000000
+    # Lets the containers trust the simulated external service.
+    NODE_EXTRA_CA_CERTS: /data/ca.crt
+  volumes: ["./.data:/data:ro"]
+  # The smallest paid instance at Render
+  cpus: ${BENCHMARK_CPUS:-0.5}
+  mem_limit: 512m
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:17
+    command: postgres -c shared_preload_libraries=pg_stat_statements
+    environment: { POSTGRES_USER: relayops, POSTGRES_PASSWORD: benchmark, POSTGRES_DB: relayops }
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    cpus: 2
+    mem_limit: 1g
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U relayops"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+
+  migrate:
+    build: { context: ../../backend, target: migrate }
+    environment:
+      DATABASE_URL: postgresql://relayops_api:benchmark@postgres:5432/relayops
+      MIGRATION_DATABASE_URL: postgresql://relayops:benchmark@postgres:5432/relayops
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    build: { context: ../../backend, target: api, args: { APP_VERSION: benchmark } }
+    ports: ["127.0.0.1:4100:4000"]
+
+  worker:
+    <<: *backend
+    build: { context: ../../backend, target: worker, args: { APP_VERSION: benchmark } }
+    stop_grace_period: 60s
+
+  # Stands in for the APIs that customers connect to.
+  external:
+    image: node:22.24.0-alpine3.25
+    command: node /app/external-service.js
+    volumes: ["./external-service.js:/app/external-service.js:ro", "./.data:/data:ro"]
+    networks:
+      default: { aliases: [api.benchmark.test] }
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [load]
+    user: "${BENCHMARK_UID:-1000}"
+    volumes: ["./scenarios.js:/app/scenarios.js:ro", "./.data:/data"]
+
+networks:
+  default:
+    # RelayOps refuses to call private addresses, and no setting can change that.
+    # So the external service gets one that counts as public. It exists only
+    # inside this Docker network.
+    ipam:
+      config: [{ subnet: 11.77.0.0/24 }]
+
+volumes:
+  postgres_data:

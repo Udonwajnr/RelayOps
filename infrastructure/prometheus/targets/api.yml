@@ -1,0 +1,4 @@
+# One line per API process. From inside a container, "localhost" is the container
+# itself; host.docker.internal is the machine that runs Docker.
+- targets:
+    - host.docker.internal:9464
