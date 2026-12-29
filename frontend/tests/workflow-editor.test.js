@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Menu } from '@/components/ui/menu';
 import { WorkflowEditor } from '@/features/workflow-editor/workflow-editor';
 import { failure, list, mockApi, renderApp } from './helpers/app';
 import { execution, HEALTH, integration, workflow } from './helpers/data';
@@ -222,4 +223,18 @@ test('members can look, but not change anything', async () => {
   }
   await user.keyboard('{Delete}');
   expect(await node('first')).toBeInTheDocument();
+});
+
+test('the menu on a connection receives mouse clicks, although its layer ignores them', async () => {
+  const { container } = render(<Menu label="Steps" items={[{ label: 'Delay', onSelect: () => {} }]} trigger={(props) => <button type="button" {...props}>Open</button>} />);
+  expect(container.querySelector('[role="menu"]')).toHaveClass('pointer-events-auto');
+});
+
+test('a schedule can run every minute, without knowing cron', async () => {
+  const { user, saved } = open();
+  await select('Manual trigger');
+  await user.selectOptions(panel().getByLabelText('Start this workflow'), 'schedule');
+  await user.selectOptions(panel().getByLabelText('Repeat'), 'Every minute');
+  await user.click(button('Save'));
+  await waitFor(() => expect(saved()?.definition.trigger).toMatchObject({ type: 'schedule', pattern: '* * * * *' }));
 });

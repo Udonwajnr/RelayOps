@@ -12,6 +12,8 @@ import { DurationFields } from './duration-fields';
 import { usePanel } from './use-field';
 
 const PRESETS = [
+  { value: '* * * * *', label: 'Every minute' },
+  { value: '*/5 * * * *', label: 'Every 5 minutes' },
   { value: '*/15 * * * *', label: 'Every 15 minutes' },
   { value: '0 * * * *', label: 'Every hour' },
   { value: '0 9 * * *', label: 'Every day at 09:00' },
@@ -90,7 +92,7 @@ function ScheduleFields() {
           </Select>
         )}
       </FormField>
-      <FormField label="Cron pattern" error={errorOf('pattern')} hint="Minute, hour, day of month, month, day of week.">
+      <FormField label="Cron pattern" error={errorOf('pattern')} hint="Minute, hour, day of month, month, day of week. A * means every: * * * * * runs every minute, but 1 * * * * runs once an hour, at minute 1.">
         {(field) => <Input spellCheck={false} className="font-mono" {...field} {...bind('pattern')} />}
       </FormField>
       <FormField label="Time zone" error={errorOf('timezone')}>

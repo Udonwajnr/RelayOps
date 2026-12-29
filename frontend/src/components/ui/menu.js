@@ -99,8 +99,9 @@ export function Menu({ label, items, trigger, align = 'end', className }) {
           place(menuRef.current, buttonRef.current, align);
           options()[0]?.focus();
         }}
+        // Inside React Flow, the surrounding layer lets clicks through to the canvas.
         className={cx(
-          'nodrag nopan fixed inset-auto m-0 max-h-[60vh] w-56 overflow-y-auto rounded-overlay border border-line bg-surface p-1 text-ink shadow-overlay',
+          'nodrag nopan pointer-events-auto fixed inset-auto m-0 max-h-[60vh] w-56 overflow-y-auto rounded-overlay border border-line bg-surface p-1 text-ink shadow-overlay',
           className,
         )}
       >
